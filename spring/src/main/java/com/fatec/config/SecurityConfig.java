@@ -41,13 +41,14 @@ public class SecurityConfig {
             UserDetailsService userDetails) throws Exception {
         JwtAuthFilterSecurity jwtFilter = new JwtAuthFilterSecurity(jwtSecurity, userDetails);
         httpSecurity.csrf(AbstractHttpConfigurer::disable)
-                .cors(cors -> {}) // <--- ADICIONE ESTA LINHA PARA ATIVAR O CORS
+                .cors(cors -> {})
                 .sessionManagement(sm -> sm.sessionCreationPolicy(
                         SessionCreationPolicy.STATELESS))
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers(
                                 "/fatec/login/v1/save/**",
-                                "/fatec/login/v1/auth/**")
+                                "/fatec/login/v1/auth/**",
+                                "/fatec/login/v1/logout/**")
                         .permitAll()
 //                        .requestMatchers("/fretec/v1/auth/save/**")
 //                        .hasRole("ADMIN")

@@ -53,6 +53,20 @@ public class AuthController {
     }
 
     @ResponseStatus(HttpStatus.OK)
+    @PostMapping("/v1/logout")
+    public void logout(HttpServletResponse response) {
+        ResponseCookie cookie = ResponseCookie.from(ACCESS_TOKEN_COOKIE, "")
+                .httpOnly(true)
+                .secure(true)
+                .sameSite("Strict")
+                .path("/")
+                .maxAge(0)
+                .build();
+
+        response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
+    }
+
+    @ResponseStatus(HttpStatus.OK)
     @GetMapping("/v1/auth/forget/{username}")
     public String forgetPassword(@PathVariable("username") String username) {
         return "Olá " + username + " enviamos sua senha para o seu email";

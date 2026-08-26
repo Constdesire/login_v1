@@ -1,13 +1,13 @@
 package com.fatec.controller;
 
 import com.fatec.controller.adapter.LoginControllerAdapter;
-import com.fatec.controller.adapter.AuthControllerAdapter;
-import com.fatec.controller.dto.request.AuthRequest;
 import com.fatec.controller.dto.request.LoginRequest;
+import com.fatec.controller.dto.response.AuthClaimsResponse;
 import com.fatec.controller.dto.response.LoginResponse;
 import com.fatec.entity.Login;
 import com.fatec.entity.Token;
 import com.fatec.security.TokenSecurity;
+import com.fatec.security.dto.LoginUserDetails;
 import com.fatec.service.LoginService;
 import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpHeaders;
@@ -34,11 +34,13 @@ public class LoginController {
 
     @ResponseStatus(HttpStatus.CREATED)
     @PostMapping("/v1/save")
-    public LoginResponse save(@RequestBody LoginRequest request, HttpServletResponse response) {
+    public AuthClaimsResponse save(@RequestBody LoginRequest request, HttpServletResponse response) {
         Login save = service.salvar(LoginControllerAdapter.castRequest(request));
 
-        AuthRequest authRequest = new AuthRequest(request.username(), request.password());
-        Token token = tokenSecurity.gerarToken(AuthControllerAdapter.cast(authRequest));
+        // Autentica a pessoa recem-cadastrada e ja gera o token/cookie
+        Login credentials = new Login(null, request.username(), request.password(), null);
+        LoginUserDetails userDetails = tokenSecurity.autenticar(credentials);
+        Token token = tokenSecurity.gerarToken(userDetails);
 
         ResponseCookie cookie = ResponseCookie.from(ACCESS_TOKEN_COOKIE, token.value())
                 .httpOnly(true)
@@ -50,10 +52,10 @@ public class LoginController {
 
         response.addHeader(HttpHeaders.SET_COOKIE, cookie.toString());
 
-        return new LoginResponse(
+        return new AuthClaimsResponse(
                 save.id(),
                 save.username(),
-                save.roles()
+                save.roles().stream().map(Enum::name).toList()
         );
     }
 
