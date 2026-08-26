@@ -1,0 +1,9 @@
+server:
+  port: 8085
+
+spring:
+  application:
+    name: login
+  mongodb:
+    uri: "mongodb+srv://desireecabarboza_db_user:4wHpC5YN8Omg0QUR@cluster1.ikbbpjl.mongodb.net/login_db?appName=Cluster1"
+    auto-index-creation: true
